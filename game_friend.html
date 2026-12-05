@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Математичний Виклик — Дуель у Парі</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f3f4f6;
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .timer {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 1.1rem;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+    .wish-box {
+      background: #eef2ff;
+      border-left: 4px solid #4f46e5;
+      color: #312e81;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 16px 0 22px;
+      text-align: left;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+    .inputs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+    button {
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #4338ca; }
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+      margin-top: 10px;
+    }
+    button.secondary:hover { background: #d1d5db; }
+    .link-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    .link-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .link-row input {
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      background: #f9fafb;
+    }
+    .link-row button {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+    .arena {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      gap: 20px;
+    }
+    .arena.active {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .player-panel {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+    .problem {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 20px 0;
+    }
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .answer-row input {
+      max-width: 150px;
+      text-align: center;
+    }
+    .score {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #4f46e5;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) {
+      .arena.active { grid-template-columns: 1fr; }
+      .inputs { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Математичний Виклик — Дуель у Парі</strong></div>
+    <div class="timer" id="timer">10:00</div>
+  </header>
+
+  <main>
+    <div class="card" id="setupCard">
+      <h1>Гра для двох</h1>
+      <p>У кожного свій потік завдань та свій рахунок. Раунд триває <strong>10 хвилин</strong> — додавання, віднімання та хитрі завдання на увагу!</p>
+
+      <div class="wish-box" id="friendWish">
+        Привіт, друже! Бажаю тобі гострого розуму, крутих комбо, спокою в складних прикладах і найвеселішої дуелі в парі!
+      </div>
+
+      <div class="inputs">
+        <input type="text" id="p1Name" placeholder="Ім'я гравця 1" />
+        <input type="text" id="p2Name" placeholder="Ім'я гравця 2" />
+      </div>
+
+      <button id="startBtn">Розпочати дуель</button>
+
+      <div class="link-box">
+        <div><strong>Посилання для друга (щоб приєднатися до пари):</strong></div>
+        <div class="link-row">
+          <input type="text" id="inviteLink" readonly />
+          <button type="button" id="copyBtn">Копіювати</button>
+        </div>
+        <div id="copyStatus" style="color:#059669; margin-top:6px; font-size:0.82rem;"></div>
+      </div>
+    </div>
+
+    <div class="arena" id="arena">
+      <div class="player-panel">
+        <h2 id="p1Title">Гравець 1</h2>
+        <div class="score">Рахунок: <span id="p1Score">0</span></div>
+        <div class="problem" id="p1Problem"></div>
+        <div class="answer-row">
+          <input type="number" id="p1Answer" placeholder="Відповідь" />
+          <button type="button" id="p1Submit">ОК</button>
+        </div>
+        <div id="p1Feedback" style="margin-top:10px; min-height:20px;"></div>
+      </div>
+
+      <div class="player-panel">
+        <h2 id="p2Title">Гравець 2</h2>
+        <div class="score">Рахунок: <span id="p2Score">0</span></div>
+        <div class="problem" id="p2Problem"></div>
+        <div class="answer-row">
+          <input type="number" id="p2Answer" placeholder="Відповідь" />
+          <button type="button" id="p2Submit">ОК</button>
+        </div>
+        <div id="p2Feedback" style="margin-top:10px; min-height:20px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const p1Input = document.getElementById('p1Name');
+    const p2Input = document.getElementById('p2Name');
+    const inviteInput = document.getElementById('inviteLink');
+    const wishBox = document.getElementById('friendWish');
+
+    if (params.get('p1')) p1Input.value = params.get('p1');
+    if (params.get('p2')) p2Input.value = params.get('p2');
+
+    function updateWishAndLink() {
+      const n1 = p1Input.value.trim() || 'Гравець 1';
+      const n2 = p2Input.value.trim() || 'Гравець 2';
+      wishBox.textContent =
+        `Привіт, ${n2}! ${n1} кличе тебе в дуель у парі — бажаю тобі швидкого рахунку, уважності до пасток і крутих перемог!`;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('p1', n1);
+      url.searchParams.set('p2', n2);
+      url.searchParams.set('pair', '1');
+      inviteInput.value = url.toString();
+    }
+
+    p1Input.addEventListener('input', updateWishAndLink);
+    p2Input.addEventListener('input', updateWishAndLink);
+    updateWishAndLink();
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      inviteInput.select();
+      navigator.clipboard?.writeText(inviteInput.value);
+      document.getElementById('copyStatus').textContent = 'Посилання скопійовано — надішли його другу!';
+    });
+
+    const state = {
+      1: { score: 0, answer: 0 },
+      2: { score: 0, answer: 0 }
+    };
+
+    function makeTask(playerId) {
+      const mode = Math.floor(Math.random() * 3);
+      let text = '';
+      let ans = 0;
+
+      if (mode === 0) {
+        const a = Math.floor(Math.random() * 25) + 5;
+        const b = Math.floor(Math.random() * 25) + 5;
+        text = `${a} + ${b} = ?`;
+        ans = a + b;
+      } else if (mode === 1) {
+        const a = Math.floor(Math.random() * 30) + 15;
+        const b = Math.floor(Math.random() * 14) + 1;
+        text = `${a} - ${b} = ?`;
+        ans = a - b;
+      } else {
+        const base = Math.floor(Math.random() * 15) + 5;
+        const delta = Math.floor(Math.random() * 8) + 2;
+        text = `На ${delta} більше за ${base}?`;
+        ans = base + delta;
+      }
+
+      state[playerId].answer = ans;
+      document.getElementById(`p${playerId}Problem`).textContent = text;
+      document.getElementById(`p${playerId}Answer`).value = '';
+    }
+
+    function checkAnswer(playerId) {
+      const inputEl = document.getElementById(`p${playerId}Answer`);
+      const fbEl = document.getElementById(`p${playerId}Feedback`);
+      const val = Number(inputEl.value);
+
+      if (inputEl.value === '') return;
+
+      if (val === state[playerId].answer) {
+        state[playerId].score += 1;
+        document.getElementById(`p${playerId}Score`).textContent = state[playerId].score;
+        fbEl.textContent = 'Правильно! +1';
+        fbEl.style.color = '#059669';
+        makeTask(playerId);
+      } else {
+        fbEl.textContent = 'Спробуй ще раз!';
+        fbEl.style.color = '#dc2626';
+      }
+    }
+
+    document.getElementById('p1Submit').addEventListener('click', () => checkAnswer(1));
+    document.getElementById('p2Submit').addEventListener('click', () => checkAnswer(2));
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const n1 = p1Input.value.trim() || 'Гравець 1';
+      const n2 = p2Input.value.trim() || 'Гравець 2';
+      document.getElementById('p1Title').textContent = n1;
+      document.getElementById('p2Title').textContent = n2;
+
+      document.getElementById('setupCard').style.display = 'none';
+      document.getElementById('arena').classList.add('active');
+
+      makeTask(1);
+      makeTask(2);
+
+      let secondsLeft = 600;
+      const timerEl = document.getElementById('timer');
+      const interval = setInterval(() => {
+        secondsLeft -= 1;
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+        const s = String(secondsLeft % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+
+        if (secondsLeft <= 0) {
+          clearInterval(interval);
+          timerEl.textContent = '00:00';
+          const s1 = state[1].score;
+          const s2 = state[2].score;
+          const winner = s1 > s2 ? n1 : s2 > s1 ? n2 : 'Нічия';
+          alert(`Час вийшов! ${n1}: ${s1}, ${n2}: ${s2}. Переможець: ${winner}!`);
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
